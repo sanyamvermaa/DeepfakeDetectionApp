@@ -91,7 +91,7 @@ platform, so read the gaps accordingly.
 
 | Check | Why | Who can |
 |---|---|---|
-| **Docker image build** | The base image is **linux/amd64 only**; this is an arm64 Mac, so the build only runs under QEMU emulation and did not complete in the time available (the 3.1 GB base layer alone took >10 min, before the emulated apt + pip + dlib compile). Static checks pass, but *no image was produced* | Anyone on a Linux/amd64 machine: `docker build -t deepfake-backend ./Backend` |
+| **Docker image build** | The base image is **linux/amd64 only**; this is an arm64 Mac, so it builds only under QEMU emulation. Attempted three times on 22 Dec 2026 — each run died part-way through the 3.1 GB base-image pull when the Docker Desktop daemon dropped the connection (`failed to receive status: rpc error: code = Unavailable ... EOF`, last attempt at 1.88 GB of 3.11 GB). The emulated apt + pip + dlib-compile layers were never reached. Static checks pass, but *no image was produced*. Treat this as a limitation of the build host, not a known fault in the Dockerfile | Anyone on a Linux/amd64 machine: `docker build -t deepfake-backend ./Backend` — expect ~15-20 min, most of it the dlib compile |
 | **`scripts/setup.ps1`** | No PowerShell on this machine. Written to mirror `setup.sh`, but **never executed** | Anyone on Windows |
 | **Full `setup.sh` (not `--check`)** | No conda here, and the pip fallback cannot succeed: `torch==2.5.1+cu121` does not exist for macOS/arm64. The script fails with the correct, documented hint — which is the right behaviour, but it is not a successful install | Anyone on Linux + NVIDIA |
 | **conda env creation** | Same reason — `environment.yml` pins Linux + CUDA 12.1 builds | Anyone on Linux |
