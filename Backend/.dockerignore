@@ -1,0 +1,48 @@
+# Build context is Backend/ — keep the image small and free of host state.
+
+# ─── Model weights (~3 GB) — mounted as a volume at /app/weight ──────────
+weight/
+*.pth
+*.pt
+*.bin
+*.safetensors
+
+# ─── Runtime data that belongs to the host, not the image ───────────────
+verified/
+feedback_data.jsonl
+rl_weights.json
+temp_audio.wav
+ws_audio_*.wav
+df_audio_*.wav
+*.log
+
+# ─── Python caches ──────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.venv/
+venv/
+
+# ─── Secrets — env_file in docker-compose.yml injects .env at run time ───
+.env
+*.env.local
+
+# ─── Docker's own files ─────────────────────────────────────────────────
+Dockerfile
+.dockerignore
+
+# ─── Dev-only helpers ───────────────────────────────────────────────────
+generate_dummy_weights.py
+environment.yml
+
+# ─── OS / IDE junk ──────────────────────────────────────────────────────
+.DS_Store
+**/.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

@@ -1,0 +1,79 @@
+# DeepFake Detection System — backend service.
+#
+#   GPU (default, needs an NVIDIA GPU + the NVIDIA Container Toolkit):
+#       docker compose up --build
+#
+#   CPU only:
+#       docker compose -f docker-compose.yml -f docker-compose.cpu.yml up --build
+#   (see docker-compose.cpu.yml, and "CPU-only" in README › Quick Start)
+#
+# Model weights are NOT in the image. Put genconvit_ed_inference.pth and
+# genconvit_vae_inference.pth in Backend/weight/ on the host first —
+# ./scripts/setup.sh does that for you — then bring the stack up.
+
+services:
+  backend:
+    build:
+      context: ./Backend
+      dockerfile: Dockerfile
+      # The pytorch CUDA base image is linux/amd64 only. On an arm64 host
+      # (Apple Silicon) uncomment this to build under emulation — slow, and
+      # with no GPU access.
+      # platforms:
+      #   - linux/amd64
+    image: deepfake-backend:1.1.0
+    container_name: deepfake-backend
+    restart: unless-stopped
+
+    ports:
+      - "7860:7860"
+
+    # Secrets and per-machine settings come from .env at the repo root.
+    # Create it with: cp .env.example .env
+    env_file:
+      - .env
+
+    environment:
+      # server.py reads these; compose passes them through to uvicorn's bind.
+      HOST: "0.0.0.0"
+      PORT: "7860"
+
+    volumes:
+      # ─── Model weights (~3 GB) — read-only, never baked into the image ───
+      - ./Backend/weight:/app/weight:ro
+      # ─── Runtime state that must survive container restarts ─────────────
+      - ./Backend/verified:/app/verified
+      - ./Backend/feedback_data.jsonl:/app/feedback_data.jsonl
+      - ./Backend/rl_weights.json:/app/rl_weights.json
+      # ─── HuggingFace cache: keeps the ~360 MB Wav2Vec2 download ──────────
+      - hf-cache:/app/.cache/huggingface
+
+    # --workers 1 is mandatory — the GPU model is not multiprocess-safe.
+    command: ["uvicorn", "server:app", "--host", "0.0.0.0", "--port", "7860", "--workers", "1"]
+
+    # ─── GPU reservation ────────────────────────────────────────────────────
+    # Requires the NVIDIA Container Toolkit on the host:
+    #   https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/
+    # Remove this whole deploy: block (or use docker-compose.cpu.yml) on a
+    # machine without an NVIDIA GPU — compose fails to start otherwise.
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+    # The GenConViT VAE head alone is ~2.6 GB; give the container room.
+    shm_size: "2gb"
+
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:7860/health"]
+      interval: 30s
+      timeout: 10s
+      # Loading ~3 GB of weights takes minutes on a cold start.
+      start_period: 300s
+      retries: 3
+
+volumes:
+  hf-cache:
