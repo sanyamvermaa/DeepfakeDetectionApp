@@ -1,6 +1,45 @@
 """
 Configuration module for deepfake detection system.
+
+Secrets and per-machine settings are read from the environment. A `.env` file
+at the repository root (one level above Backend/) is loaded automatically if
+python-dotenv is installed; real environment variables always win over it.
+Copy .env.example to .env to get started — see scripts/setup.sh.
 """
+
+import os
+from pathlib import Path
+
+# ─── Load .env from the repository root ──────────────────────────────
+# Backend/config.py → Backend/ → repo root
+_REPO_ROOT = Path(__file__).resolve().parent.parent
+_ENV_FILE = _REPO_ROOT / ".env"
+
+try:
+    from dotenv import load_dotenv
+except ImportError:  # python-dotenv not installed — fall back to real env vars
+    load_dotenv = None
+else:
+    # override=False: a variable already exported in the shell beats the file.
+    load_dotenv(dotenv_path=_ENV_FILE, override=False)
+
+
+def _env_bool(name: str, default: bool = False) -> bool:
+    """Read a boolean environment variable.
+
+    Accepts 1/true/yes/on and 0/false/no/off, case-insensitively. Anything
+    unrecognised (including an empty value) falls back to `default`.
+    """
+    raw = os.environ.get(name)
+    if raw is None:
+        return default
+    raw = raw.strip().lower()
+    if raw in ("1", "true", "yes", "on"):
+        return True
+    if raw in ("0", "false", "no", "off"):
+        return False
+    return default
+
 
 class Config:
     """Central configuration for the deepfake detection system."""
@@ -14,10 +53,11 @@ class Config:
     CVIT_FP16 = False                              # Use half precision (faster on GPU)
     
     # Gemini API Configuration (optional, disabled by default)
-    GEMINI_API_KEY = ""
+    # Both are read from the environment / .env — never hard-code a key here.
+    GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
     GEMINI_MODEL = "gemini-2.5-flash"
     GEMINI_FRAMES = 7
-    USE_GEMINI = False
+    USE_GEMINI = _env_bool("USE_GEMINI", False)
     
     # Audio Model — Wav2Vec2 deepfake voice detector
     AUDIO_MODEL = "garystafford/wav2vec2-deepfake-voice-detector"
@@ -80,3 +120,16 @@ class Config:
         assert 0 < cls.FAKE_THRESHOLD < 1, "Threshold must be between 0 and 1"
         assert cls.FUSION_MODE in ['security_first', 'weighted', 'max', 'adaptive', 'rl_adaptive', 'advanced_rl'], \
             "Invalid fusion mode"
+        assert not (cls.USE_GEMINI and not cls.GEMINI_API_KEY), \
+            "USE_GEMINI=true but GEMINI_API_KEY is empty — set it in .env"
+
+    @classmethod
+    def env_file_loaded(cls):
+        """Report where configuration came from (used by scripts/setup.sh --check)."""
+        return {
+            "env_file": str(_ENV_FILE),
+            "env_file_exists": _ENV_FILE.is_file(),
+            "dotenv_installed": load_dotenv is not None,
+            "gemini_key_set": bool(cls.GEMINI_API_KEY),
+            "use_gemini": cls.USE_GEMINI,
+        }
