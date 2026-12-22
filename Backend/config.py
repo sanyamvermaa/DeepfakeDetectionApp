@@ -95,6 +95,16 @@ class Config:
     # Temporary file settings
     TEMP_AUDIO_PATH = "temp_audio.wav"
 
+    # ─── Runtime state file locations ─────────────────────────────
+    # Relative paths resolve against the working directory (Backend/), which is
+    # the historical behaviour and what a native run still gets. They are
+    # env-overridable so a container can point them at a mounted directory:
+    # bind-mounting a single file that does not yet exist makes Docker create a
+    # DIRECTORY at that path, after which writing the file fails. See
+    # docker-compose.yml, which sets FEEDBACK_DATA_PATH into a named volume.
+    FEEDBACK_DATA_PATH = os.environ.get("FEEDBACK_DATA_PATH", "feedback_data.jsonl")
+    RL_WEIGHTS_PATH = os.environ.get("RL_WEIGHTS_PATH", "rl_weights.json")
+
     # ─── URL-based Analysis (YouTube / Instagram links) ───────────
     ALLOWED_URL_HOSTS = [
         "youtube.com", "www.youtube.com", "m.youtube.com", "youtu.be",
