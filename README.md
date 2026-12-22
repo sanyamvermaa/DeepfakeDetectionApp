@@ -454,9 +454,9 @@ Screenshots and evaluation results are in [docs/FinalReport.pdf](docs/FinalRepor
 
 | Name | Contact |
 |---|---|
-| Archit Jaju | TODO |
-| Sanyam Verma | TODO |
-| Pushkar Kulkarni | TODO |
+| Archit Jaju | archit.jaju@iiitb.ac.in |
+| Sanyam Verma | sanyam.verma@iiitb.ac.in |
+| Pushkar Kulkarni | pushkarJitendra.kulkarni@iiitb.ac.in |
 
 **Previous batch (Feb–May 2026):** Ajitesh Kumar Singh, Vaibhav Bajoriya
 
