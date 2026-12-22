@@ -51,3 +51,20 @@ venv/
 
 # ─── Runtime data files ───────────────────────────────────────────
 Backend/feedback_data.jsonl
+
+# ─── Local server / tunnel logs ──────────────────────────────────
+*.log
+
+# ─── Large media — kept on Drive, see docs/data/MEDIA.md ──────────
+# ~86 MB of sample and demo video was untracked in v1.1.0. The local
+# copies still work; they are simply not in git any more. Old copies
+# remain in git history by design — history was NOT rewritten.
+CVIT_DF/*.mp4
+CVIT_DF/input_video/
+CVIT_DF/test_videos/
+
+# ─── Android debug screen captures (not sample data) ─────────────
+# frontend/received_data/ is raw screen-capture frames and audio dumped
+# during debugging. It may contain whatever was on screen at the time,
+# so it must not be committed. See docs/data/MEDIA.md.
+frontend/received_data/

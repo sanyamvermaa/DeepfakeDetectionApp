@@ -1,0 +1,26 @@
+# CPU-only override for docker-compose.yml.
+#
+#     docker compose -f docker-compose.yml -f docker-compose.cpu.yml up --build
+#
+# What this changes:
+#   * drops the `deploy.resources.reservations.devices` NVIDIA reservation, so
+#     compose starts on a machine with no NVIDIA GPU and no Container Toolkit
+#   * lengthens the healthcheck start period — CPU inference is roughly 10x
+#     slower than GPU, and model load is slower too
+#
+# Expect ~30-60 s per 15-frame analysis cycle instead of a few seconds. This is
+# fine for testing /health, /analyze_file and the API surface; it is too slow
+# for the Android app's real-time overlay.
+#
+# The image still contains the CUDA build of torch. It falls back to CPU on its
+# own when no GPU is visible — nothing needs changing for that.
+
+services:
+  backend:
+    deploy: !reset {}
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:7860/health"]
+      interval: 30s
+      timeout: 10s
+      start_period: 900s
+      retries: 5

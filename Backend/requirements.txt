@@ -1,0 +1,127 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Backend/requirements.txt — pip dependencies for the DeepFake Detection System
+#
+# Generated from the `pip:` section of Backend/environment.yml. Versions are
+# pinned identically. Prefer `conda env create -f Backend/environment.yml`;
+# use this file only when conda is unavailable (see scripts/setup.sh).
+#
+# READ BEFORE INSTALLING
+#
+#   * dlib, face_recognition and ffmpeg are much easier to install with conda
+#     than with pip. Building dlib from a pip wheel needs cmake and a C++
+#     toolchain, and frequently fails on macOS and Windows. Install them with:
+#
+#         conda install -c conda-forge dlib=20.0.1 face_recognition=1.3.0 ffmpeg=8.0.0
+#
+#     (ffmpeg can also come from a system package manager: apt install ffmpeg,
+#     brew install ffmpeg.) They are therefore NOT pinned as pip requirements
+#     below — pip cannot install ffmpeg at all.
+#
+#   * torch needs the build that matches your CUDA runtime. The pins below are
+#     the CUDA 12.1 builds used by this project and are only resolvable from
+#     the PyTorch index:
+#
+#         pip install torch==2.5.1+cu121 torchvision==0.20.1+cu121 \
+#             --index-url https://download.pytorch.org/whl/cu121
+#
+#     For CPU-only machines (including Apple Silicon) use the plain CPU build
+#     instead — torch==2.5.1 torchvision==0.20.1 — and expect inference to be
+#     roughly 10x slower.
+# ─────────────────────────────────────────────────────────────────────────────
+
+annotated-doc==0.0.4
+annotated-types==0.7.0
+anyio==4.13.0
+cffi==2.0.0
+cryptography==46.0.7
+cuda-bindings==13.2.0
+cuda-pathfinder==1.5.3
+cuda-toolkit==13.0.2
+decorator==4.4.2
+distro==1.9.0
+exceptiongroup==1.3.1
+fastapi==0.136.1
+filelock==3.29.0
+fsspec==2026.3.0
+google-auth==2.49.2
+google-genai==1.73.1
+h11==0.16.0
+hf-xet==1.4.3
+httpcore==1.0.9
+httptools==0.7.1
+httpx==0.28.1
+huggingface-hub==1.11.0
+imageio==2.37.3
+imageio-ffmpeg==0.6.0
+jinja2==3.1.6
+markdown-it-py==4.0.0
+markupsafe==3.0.3
+mdurl==0.1.2
+moviepy==1.0.3
+mpmath==1.3.0
+networkx==3.4.2
+nvidia-cublas-cu12==12.1.3.1
+nvidia-cuda-cupti-cu12==12.1.105
+nvidia-cuda-nvrtc-cu12==12.1.105
+nvidia-cuda-runtime-cu12==12.1.105
+nvidia-cudnn-cu12==9.1.0.70
+nvidia-cufft-cu12==11.0.2.54
+nvidia-curand-cu12==10.3.2.106
+nvidia-cusolver-cu12==11.4.5.107
+nvidia-cusparse-cu12==12.1.0.106
+nvidia-nccl-cu12==2.21.5
+nvidia-nvjitlink-cu12==12.9.86
+nvidia-nvtx-cu12==12.1.105
+opencv-python==4.13.0.92
+proglog==0.1.12
+pyasn1==0.6.3
+pyasn1-modules==0.4.2
+pydantic==2.13.3
+pydantic-core==2.46.3
+pygments==2.20.0
+python-dotenv==1.2.2
+python-multipart==0.0.26
+regex==2026.4.4
+rich==15.0.0
+safetensors==0.7.0
+setuptools==81.0.0
+shellingham==1.5.4
+sniffio==1.3.1
+starlette==1.0.0
+sympy==1.13.1
+tenacity==9.1.4
+timm==0.6.5
+tokenizers==0.22.2
+torch==2.5.1+cu121
+torchvision==0.20.1+cu121
+tqdm==4.67.3
+transformers==5.6.2
+triton==3.1.0
+typer==0.24.2
+typing-inspection==0.4.2
+uvicorn==0.46.0
+uvloop==0.22.1
+watchfiles==1.1.1
+websockets==16.0
+yt-dlp==2026.8.19
+
+# ─── Also required, but supplied by conda in environment.yml ─────────────────
+# These are not in the `pip:` section because conda provides them. A pip-only
+# install still needs them, so they are pinned here to the same versions.
+joblib==1.5.3
+librosa==0.11.0
+matplotlib==3.10.8
+numba==0.65.1
+numpy==2.2.6
+pillow==12.1.1
+pyyaml==6.0.3
+requests==2.33.1
+scikit-learn==1.7.2
+scipy==1.15.2
+soundfile==0.13.1
+threadpoolctl==3.6.0
+
+# ─── NOT installable with pip — see the note at the top of this file ─────────
+# dlib==20.0.1               → conda install -c conda-forge dlib
+# face_recognition==1.3.0    → conda install -c conda-forge face_recognition
+# ffmpeg==8.0.0              → conda / apt / brew (system binary, not a wheel)

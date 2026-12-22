@@ -107,9 +107,13 @@ IDLE ──[Auto ON + person?]──▶ SCANNING ──[person detected]──�
 
 ## Build & Run
 
+> **Requires JDK 17 or 21.** The Android Gradle Plugin refuses to run on Java 11
+> or older, and Gradle 8.5 does not support Java 22+. Android Studio's bundled
+> JDK is the easy option (**Settings → Build Tools → Gradle → Gradle JDK**).
+
 ### 1. Open in Android Studio
 ```
-File → Open → CyberSec/frontend/app/android/
+File → Open → frontend/app/android/
 ```
 
 ### 2. Sync Gradle
@@ -117,6 +121,46 @@ Android Studio will auto-sync. If it doesn't:
 ```
 File → Sync Project with Gradle Files
 ```
+
+### Gradle wrapper
+
+The wrapper is committed, so `./gradlew` works straight from a fresh clone:
+
+```bash
+cd frontend/app/android
+./gradlew --version      # should print Gradle 8.5
+./gradlew assembleDebug   # APK → app/build/outputs/apk/debug/
+```
+
+<details>
+<summary>If <code>gradlew</code> or <code>gradle/wrapper/gradle-wrapper.jar</code> is ever missing</summary>
+
+Both files were absent from the repo until v1.1.0 (only `gradlew.bat` was
+committed), so an older checkout may not have them. Three ways to get them back,
+easiest first:
+
+1. **Let Android Studio do it.** Open `frontend/app/android/` and sync the
+   project — Android Studio regenerates the wrapper, including the jar, on sync.
+
+2. **Regenerate with a local Gradle install:**
+   ```bash
+   cd frontend/app/android
+   gradle wrapper --gradle-version 8.5 --distribution-type bin
+   chmod +x gradlew
+   ```
+   Needs Gradle 8.5 (`brew install gradle` / [SDKMAN](https://sdkman.io/)) and
+   `JAVA_HOME` pointing at a JDK 17 or 21:
+   ```bash
+   export JAVA_HOME="$(/usr/libexec/java_home -v 21)"   # macOS
+   ```
+
+3. **Copy them from another checkout** of this repo that has them.
+
+Commit both `gradlew` and `gradle/wrapper/gradle-wrapper.jar` afterwards — the
+jar is a binary but it is only ~43 KB, and without it nobody can build from the
+command line or in CI. Neither file is gitignored.
+
+</details>
 
 ### 3. Connect device or start emulator
 - Physical device: enable **Developer Options** → **USB Debugging**
