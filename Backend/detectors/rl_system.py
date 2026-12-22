@@ -9,6 +9,7 @@ import logging
 from typing import Dict, Any, Optional
 from datetime import datetime
 import numpy as np
+from config import Config
 
 logger = logging.getLogger(__name__)
 
@@ -16,12 +17,24 @@ logger = logging.getLogger(__name__)
 class FeedbackDatabase:
     """Simple file-based feedback storage."""
     
-    def __init__(self, filepath: str = "feedback_data.jsonl"):
-        self.filepath = filepath
+    def __init__(self, filepath: str = None):
+        self.filepath = filepath or Config.FEEDBACK_DATA_PATH
         self._ensure_file_exists()
     
     def _ensure_file_exists(self):
-        """Create feedback file if it doesn't exist."""
+        """Create the feedback file if it doesn't exist."""
+        if os.path.isdir(self.filepath):
+            # Docker creates a directory when asked to bind-mount a file that
+            # is not on the host. Fail loudly rather than silently losing every
+            # piece of feedback the users give us.
+            raise IsADirectoryError(
+                f"{self.filepath} is a directory, not a file. This usually means a "
+                f"container bind-mounted a host path that does not exist. Point "
+                f"FEEDBACK_DATA_PATH at a file inside a mounted directory instead."
+            )
+        parent = os.path.dirname(self.filepath)
+        if parent:
+            os.makedirs(parent, exist_ok=True)
         if not os.path.exists(self.filepath):
             with open(self.filepath, 'w') as f:
                 pass
@@ -243,8 +256,9 @@ class RLAdaptiveFusion:
         
         return stats
     
-    def save_model(self, filepath: str = "rl_weights.json"):
+    def save_model(self, filepath: str = None):
         """Save learned weights."""
+        filepath = filepath or Config.RL_WEIGHTS_PATH
         model_data = {
             'video_weight': self.video_weight,
             'audio_weight': self.audio_weight,
@@ -257,8 +271,9 @@ class RLAdaptiveFusion:
         
         logger.info(f"RL weights saved to {filepath}")
     
-    def load_model(self, filepath: str = "rl_weights.json"):
+    def load_model(self, filepath: str = None):
         """Load previously learned weights."""
+        filepath = filepath or Config.RL_WEIGHTS_PATH
         if os.path.exists(filepath):
             with open(filepath, 'r') as f:
                 model_data = json.load(f)

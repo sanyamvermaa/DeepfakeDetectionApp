@@ -1,16 +1,56 @@
 # Media Files — Inventory and Storage Locations
 
-**Status:** these files were removed from git tracking in v1.1.0 (Dec 2026) and
-must be uploaded to Drive. Every `Drive link: TODO` below needs filling in.
+**Status:** removed from git tracking in v1.1.0 (Dec 2026) and uploaded to Drive
+on 22 Dec 2026 — **16 of the 19 video files**. Three exceeded the upload size
+limit and must be added by hand (see [Not yet on Drive](#not-yet-on-drive)).
+`frontend/received_data/` was deliberately **not** uploaded.
+
+### Drive folders
+
+| Folder | Contents | Link |
+|---|---|---|
+| **Project Handover (root)** | everything below | [open](https://drive.google.com/drive/folders/1Tt7QQQpz8dmBsBB1V1Ab23pP4NOcjtyX) |
+| 01 — Test Videos | 9 of 10 labelled ground-truth clips | [open](https://drive.google.com/drive/folders/1W8lULYrVF9Eg3h13hRS_NoURfNdEFPta) |
+| 02 — Demo Recordings | 1 of 2 screen recordings | [open](https://drive.google.com/drive/folders/17oD6pQtzbXjrPRwZnB-UCxw3waulcBzc) |
+| 03 — **RESTRICTED** public-figure clips | 6 of 7 clips · **do not share** | [open](https://drive.google.com/drive/folders/1GqFwSeJzJOnxLXC1Ryd715_5KxUSuQHD) |
+
+Folder 03 has permission inheritance **disabled** on purpose and carries a
+`READ BEFORE SHARING` notice. It is storage, not clearance to redistribute —
+the rights questions in section 1 are still unanswered.
+
+Model weights are a **separate** Drive folder, unchanged:
+<https://drive.google.com/drive/folders/1p3KVR46Gfp_3KVOChD4teS8buLBxTGRy>
+
+### Not yet on Drive
+
+Three files exceeded the 7 MB per-file limit of the upload route used. Add them
+from the repository by hand:
+
+```bash
+git show ded1c9d:CVIT_DF/test_videos/real1.mp4   > real1.mp4    # 16 MB → folder 01
+git show ded1c9d:CVIT_DF/overlay.mp4             > overlay.mp4  # 12 MB → folder 02
+git show ded1c9d:CVIT_DF/input_video/PNB_df.mp4  > PNB_df.mp4   # 10 MB → folder 03
+```
 
 Around **86 MB across 49 files** used to be committed to this repository. In
 v1.1.0 they were untracked with `git rm --cached` and added to `.gitignore`.
 Three things follow from that:
 
-- **Local copies still work.** Nothing was deleted from anyone's working copy.
-  `CVIT_DF/prediction.py` and `CVIT_DF/inference.py` still find their inputs.
-- **A fresh clone will not have them.** Download them from Drive using the links
-  in the tables below once they are filled in.
+- **The local copies were deleted on 22 Dec 2026** and later restored from git
+  history. Untracking a file does not delete it, but someone subsequently
+  removed `CVIT_DF/test_videos/`, `CVIT_DF/input_video/`, the two demo `.mp4`
+  files and `frontend/received_data/` from the working tree. All except
+  `received_data/` were restored byte-identical from commit `ded1c9d`.
+  **`frontend/received_data/` was deliberately not restored** — see section 4.
+- **Nothing was lost, because history was not rewritten.** Any of these files can
+  be recovered at any time:
+  ```bash
+  git show ded1c9d:CVIT_DF/test_videos/real1.mp4 > real1.mp4
+  # or restore a whole directory:
+  git checkout ded1c9d -- CVIT_DF/test_videos   # then: git reset CVIT_DF/test_videos
+  ```
+- **A fresh clone will not have them in the working tree.** Get them from Drive
+  (links below) or from history as above.
 - **Git history was deliberately *not* rewritten.** The old blobs are still
   reachable in history, so cloning still transfers them. Rewriting history
   (`git filter-repo`, BFG) would break every existing clone and fork, and was
@@ -34,13 +74,13 @@ can be run back to back to show the model separating them.
 
 | File | Size | What it is | Drive link |
 |---|---|---|---|
-| `Barack_Obama_real.mp4` | 3.2 MB | Authentic footage of Barack Obama | Drive link: TODO |
-| `Barack_Obama_df.mp4` | 1.5 MB | Deepfake of Barack Obama — pairs with the above | Drive link: TODO |
-| `adani_real.mp4` | 1.1 MB | Authentic footage of Gautam Adani | Drive link: TODO |
-| `adani_df.mp4` | 1.0 MB | Deepfake of Gautam Adani — pairs with the above | Drive link: TODO |
-| `ambani_real.mp4` | 1.4 MB | Authentic footage of Mukesh Ambani | Drive link: TODO |
-| `pnb_real.mp4` | 969 KB | Authentic clip, PNB (bank) subject — pairs with `PNB_df.mp4` | Drive link: TODO |
-| `PNB_df.mp4` | 10 MB | Deepfake clip, PNB (bank) subject. Largest file in the folder | Drive link: TODO |
+| `Barack_Obama_real.mp4` | 3.2 MB | Authentic footage of Barack Obama | [Drive](https://drive.google.com/file/d/1N0D65FhclTlHxbT77Q4ZiBM0qvWx_8N3/view) |
+| `Barack_Obama_df.mp4` | 1.5 MB | Deepfake of Barack Obama — pairs with the above | [Drive](https://drive.google.com/file/d/1Qj2MwYilLBAnv1tZ5odIPQYPOzfNtleM/view) |
+| `adani_real.mp4` | 1.1 MB | Authentic footage of Gautam Adani | [Drive](https://drive.google.com/file/d/1V20KtF0exKvpnAMDuzWlTADGJgEKVmUF/view) |
+| `adani_df.mp4` | 1.0 MB | Deepfake of Gautam Adani — pairs with the above | [Drive](https://drive.google.com/file/d/1vvkM304tIvYXfxiyddSCp5yfbZMRGsVv/view) |
+| `ambani_real.mp4` | 1.4 MB | Authentic footage of Mukesh Ambani | [Drive](https://drive.google.com/file/d/1f0M1D5WGaJEHfzYlihhxmTVNYJck3-8F/view) |
+| `pnb_real.mp4` | 969 KB | Authentic clip, PNB (bank) subject — pairs with `PNB_df.mp4` | [Drive](https://drive.google.com/file/d/1HrDKWHTQaZY05QV2qXVH69-aKthexap-/view) |
+| `PNB_df.mp4` | 10 MB | Deepfake clip, PNB (bank) subject. Largest file in the folder | **not uploaded** — 10 MB, over the upload limit |
 
 **Subtotal: ~19 MB, 7 files.** Note `ambani_real.mp4` has no `_df` counterpart,
 and `PNB_df.mp4` is capitalised while its `pnb_real.mp4` pair is not.
@@ -86,16 +126,16 @@ should be classified correctly. The `real`/`df` filename prefix *is* the label.
 
 | File | Size | Label | Drive link |
 |---|---|---|---|
-| `real1.mp4` | 16 MB | Real. Largest media file in the repo | Drive link: TODO |
-| `real2.mp4` | 4.0 MB | Real | Drive link: TODO |
-| `real3.mp4` | 2.8 MB | Real | Drive link: TODO |
-| `real4.mp4` | 2.9 MB | Real | Drive link: TODO |
-| `real5.mp4` | 3.7 MB | Real | Drive link: TODO |
-| `df1.mp4` | 754 KB | Deepfake | Drive link: TODO |
-| `df2.mp4` | 6.3 MB | Deepfake | Drive link: TODO |
-| `df3.mp4` | 2.4 MB | Deepfake | Drive link: TODO |
-| `df4.mp4` | 4.5 MB | Deepfake | Drive link: TODO |
-| `df5.mp4` | 2.3 MB | Deepfake | Drive link: TODO |
+| `real1.mp4` | 16 MB | Real. Largest media file in the repo | **not uploaded** — 16 MB, over the upload limit |
+| `real2.mp4` | 4.0 MB | Real | [Drive](https://drive.google.com/file/d/1NltCPv-YNJWvZsWUvSZEElydgPpFvKOi/view) |
+| `real3.mp4` | 2.8 MB | Real | [Drive](https://drive.google.com/file/d/1Kj0_Fp0k5ld8u0GVY7oQBvAR4wnFQO5w/view) |
+| `real4.mp4` | 2.9 MB | Real | [Drive](https://drive.google.com/file/d/1i6XVuD9pR03SlH9uNjYYoeR_ApAATMgC/view) |
+| `real5.mp4` | 3.7 MB | Real | [Drive](https://drive.google.com/file/d/1IU18T_JK8YmWKXq_RdyN6T2hvoIJo9CV/view) |
+| `df1.mp4` | 754 KB | Deepfake | [Drive](https://drive.google.com/file/d/1gE_J1iNaWnlJaB_mhYXN3Jc2fIdFcmUX/view) |
+| `df2.mp4` | 6.3 MB | Deepfake | [Drive](https://drive.google.com/file/d/1H2RBCZVvHRKtSasjoZl8qz2Y_PUV9ici/view) |
+| `df3.mp4` | 2.4 MB | Deepfake | [Drive](https://drive.google.com/file/d/1cy506Df_mGrrx-hikFkcy1PL3fGk17Qe/view) |
+| `df4.mp4` | 4.5 MB | Deepfake | [Drive](https://drive.google.com/file/d/1Hu-Btp4PR_agrmZt7ZlRSm4kw-UIMd3Q/view) |
+| `df5.mp4` | 2.3 MB | Deepfake | [Drive](https://drive.google.com/file/d/1II85DfP42cuLu7zKOrPEi-LyYhempseJ/view) |
 
 **Subtotal: ~45 MB, 10 files.** Source dataset and licence: **TODO** (same
 questions as section 1 — these are very likely FaceForensics++ or Celeb-DF
@@ -115,8 +155,8 @@ not confirmed.
 
 | File | Size | What it is | Drive link |
 |---|---|---|---|
-| `overlay.mp4` | 12 MB | Screen recording of the Android floating-overlay mode running live analysis | Drive link: TODO |
-| `upload.mp4` | 6.7 MB | Screen recording of the file-upload analysis flow | Drive link: TODO |
+| `overlay.mp4` | 12 MB | Screen recording of the Android floating-overlay mode running live analysis | **not uploaded** — 12 MB, over the upload limit |
+| `upload.mp4` | 6.7 MB | Screen recording of the file-upload analysis flow | [Drive](https://drive.google.com/file/d/1uRQGMBj7jaF0WMpXVK6AGakVTaRLvvK8/view) |
 
 **Subtotal: ~19 MB, 2 files.**
 
@@ -184,8 +224,13 @@ Once the Drive links are filled in:
 ```bash
 # from the repo root, after a fresh clone
 pip install gdown
-mkdir -p CVIT_DF/test_videos CVIT_DF/input_video
-gdown --folder "<Drive link: TODO>" -O CVIT_DF/test_videos
+mkdir -p CVIT_DF/test_videos
+gdown --folder "https://drive.google.com/drive/folders/1W8lULYrVF9Eg3h13hRS_NoURfNdEFPta" \
+      -O CVIT_DF/test_videos
+
+# or straight from git history, which has all 49 files and needs no network:
+git checkout ded1c9d -- CVIT_DF/test_videos CVIT_DF/input_video
+git reset CVIT_DF/test_videos CVIT_DF/input_video   # keep them untracked
 ```
 
 The backend does not need any of this to run — only the model weights in
@@ -194,9 +239,10 @@ files are needed only to re-run the standalone `CVIT_DF/` evaluation scripts.
 
 ### Still to do (owner: outgoing team)
 
-- [ ] Upload sections 1–3 to the department Drive and replace every `Drive link: TODO`
-- [ ] Record the source and usage rights of every clip in section 1 (checklist 19.5)
+- [x] ~~Upload sections 1–3 to Drive~~ — done 22 Dec 2026, **16 of 19 files**
+- [ ] Add the three oversized files to Drive by hand (commands above)
+- [ ] **Record the source and usage rights of every clip in section 1** (checklist 19.5) — blocks any sharing of folder 03
 - [ ] Identify the source dataset and licence for section 2
 - [ ] Confirm what the section 3 demo recordings show and when they were made
-- [ ] Review and delete `frontend/received_data/` (checklist 8.8)
-- [ ] Move the Drive folder from a personal account to a department-owned one (checklist 15.1.5)
+- [x] ~~Delete `frontend/received_data/`~~ — removed from the working tree 22 Dec 2026. **The review for personal data was never recorded** (checklist 8.8); copies remain in git history
+- [ ] Move all Drive folders from the personal account (hbeer918@gmail.com) to a department-owned account (checklist 15.1.5) — including the separate weights folder

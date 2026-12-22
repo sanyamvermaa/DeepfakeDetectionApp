@@ -37,13 +37,22 @@ services:
       # server.py reads these; compose passes them through to uvicorn's bind.
       HOST: "0.0.0.0"
       PORT: "7860"
+      # Keep the feedback log inside the mounted directory below. It must NOT
+      # be a single-file bind mount: feedback_data.jsonl is gitignored, so on a
+      # fresh clone it does not exist on the host, and Docker then creates a
+      # DIRECTORY at that path — after which every /feedback call fails.
+      FEEDBACK_DATA_PATH: "/app/data/feedback_data.jsonl"
 
     volumes:
       # ─── Model weights (~3 GB) — read-only, never baked into the image ───
       - ./Backend/weight:/app/weight:ro
       # ─── Runtime state that must survive container restarts ─────────────
       - ./Backend/verified:/app/verified
-      - ./Backend/feedback_data.jsonl:/app/feedback_data.jsonl
+      # Directory, not a file — see FEEDBACK_DATA_PATH above.
+      - feedback-data:/app/data
+      # rl_weights.json IS tracked in git, so it always exists on the host and
+      # is safe to bind-mount as a file. This also carries the committed
+      # learned weights into the container.
       - ./Backend/rl_weights.json:/app/rl_weights.json
       # ─── HuggingFace cache: keeps the ~360 MB Wav2Vec2 download ──────────
       - hf-cache:/app/.cache/huggingface
@@ -77,3 +86,4 @@ services:
 
 volumes:
   hf-cache:
+  feedback-data:
